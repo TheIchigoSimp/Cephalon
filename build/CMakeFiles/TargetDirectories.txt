@@ -1,0 +1,3 @@
+/home/ichigo/Desktop/Cephalon/build/CMakeFiles/cephalon.dir
+/home/ichigo/Desktop/Cephalon/build/CMakeFiles/edit_cache.dir
+/home/ichigo/Desktop/Cephalon/build/CMakeFiles/rebuild_cache.dir
