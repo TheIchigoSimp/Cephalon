@@ -1,7 +1,6 @@
 #include <curl/curl.h>
 #include <stdexcept>
 
-
 class HTTPClient {
     private:
         CURL* handle = nullptr;
@@ -14,6 +13,8 @@ class HTTPClient {
 
         HTTPClient(const HTTPClient&) = delete;
         HTTPClient& operator=(const HTTPClient&) = delete;
+
+        void download(const char*);
 
         ~HTTPClient() {
             curl_easy_cleanup(handle);
