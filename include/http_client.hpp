@@ -16,6 +16,13 @@ class HTTPClient {
 
         void download(const char*);
 
+        static size_t writeCallback(
+            char* ptr,
+            size_t size,
+            size_t nmemb,
+            void* userdata
+        );
+
         ~HTTPClient() {
             curl_easy_cleanup(handle);
         }
