@@ -1,29 +1,28 @@
+#pragma once
+
 #include <curl/curl.h>
 #include <stdexcept>
+#include <cstddef>
+
+#include<filewriter.hpp>
 
 class HTTPClient {
     private:
         CURL* handle = nullptr;
     public:
-        HTTPClient() :  handle(curl_easy_init()) {
-            if(handle == nullptr){
-                throw std::runtime_error("Failed to create cURL handler.");
-            }
-        }
+        HTTPClient();
 
         HTTPClient(const HTTPClient&) = delete;
         HTTPClient& operator=(const HTTPClient&) = delete;
 
-        void download(const char*);
+        void download(const char*, FileWriter*);
 
-        static size_t writeCallback(
+        static std::size_t writeCallback(
             char* ptr,
-            size_t size,
-            size_t nmemb,
+            std::size_t size,
+            std::size_t nmemb,
             void* userdata
         );
 
-        ~HTTPClient() {
-            curl_easy_cleanup(handle);
-        }
+        ~HTTPClient();
 };

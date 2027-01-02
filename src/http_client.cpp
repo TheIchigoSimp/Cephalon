@@ -2,32 +2,52 @@
 
 #include "http_client.hpp"
 
-size_t HTTPClient::writeCallback(char* ptr, size_t size, size_t nmemb, void* userdata) {
-    size_t totalBytes = size*nmemb;
+HTTPClient::HTTPClient() :  handle(curl_easy_init()) {
+    if(handle == nullptr){
+       throw std::runtime_error("Failed to create cURL handler.");
+    }
+}
 
-    std::cout.write(ptr, totalBytes);
+std::size_t HTTPClient::writeCallback(char* ptr, std::size_t size, std::size_t nmemb, void* userdata) {
+    FileWriter* writer = static_cast<FileWriter*>(userdata);
 
-    if (!std::cout) {
+    if(writer == nullptr){
         return 0;
     }
+
+    std::size_t totalBytes = size*nmemb;
+    
+    if(!writer->write(ptr, totalBytes)){
+        return 0;
+    };
 
     return totalBytes;
 }
 
-void HTTPClient::download(const char* url) {
+void HTTPClient::download(const char* url, FileWriter* fileWriter) {
     CURLcode handlerResult = curl_easy_setopt(handle, CURLOPT_URL, url);
 
     CURLcode callbackResult = curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, writeCallback);
+    CURLcode fileWriterResult = curl_easy_setopt(handle, CURLOPT_WRITEDATA, fileWriter);
 
-    if (handlerResult != CURLE_OK || callbackResult != CURLE_OK){
-        if(handlerResult != CURLE_OK){
-            std::cerr << curl_easy_strerror(handlerResult) << '\n';
-            return;
-        }
-        else{
-            std::cerr << curl_easy_strerror(callbackResult) << '\n';
-            return;
-        }
+    curl_easy_setopt(handle, CURLOPT_FOLLOWLOCATION, 1L);
+
+    CURLcode failedCurl = curl_easy_setopt(handle, CURLOPT_FAILONERROR, 1L);
+
+    if(handlerResult != CURLE_OK){
+        std::cerr << curl_easy_strerror(handlerResult) << '\n';
+        return;
+    }
+    else if(callbackResult != CURLE_OK){
+        std::cerr << curl_easy_strerror(callbackResult) << '\n';
+        return;
+    }
+    else if(fileWriterResult != CURLE_OK){
+        std::cerr << curl_easy_strerror(fileWriterResult) << '\n';
+        return;
+    }else if(failedCurl != CURLE_OK){
+        std::cerr << curl_easy_strerror(failedCurl) << '\n';
+        return;
     }
 
     CURLcode result = curl_easy_perform(handle);
@@ -44,10 +64,8 @@ void HTTPClient::download(const char* url) {
         std::cerr << curl_easy_strerror(infoResult) << '\n';
         return;
     }
-
-    if (response_code < 200 || response_code >= 300) {
-        std::cerr << "HTTP Error: " << response_code << '\n';
-        return;
-    }
 }
 
+HTTPClient::~HTTPClient() {
+        curl_easy_cleanup(handle);
+    }
