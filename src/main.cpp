@@ -3,6 +3,7 @@
 
 #include<curl/curl.h>
 #include<http_client.hpp>
+#include<filewriter.hpp>
 
 int main() {
     CURLcode result = curl_global_init(CURL_GLOBAL_DEFAULT);
@@ -18,7 +19,9 @@ int main() {
         
         HTTPClient client;
 
-        client.download(URL.c_str());
+        FileWriter writer("downloaded_file");
+
+        client.download(URL.c_str(), &writer);
     }
 
     curl_global_cleanup();

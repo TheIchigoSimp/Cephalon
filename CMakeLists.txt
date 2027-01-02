@@ -9,6 +9,7 @@ find_package(CURL REQUIRED)
 add_executable(cephalon 
     src/main.cpp
     src/http_client.cpp
+    src/filewriter.cpp
 )
 
 target_include_directories(cephalon
